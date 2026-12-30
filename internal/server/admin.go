@@ -64,6 +64,8 @@ func (h *Handler) adminCredits(w http.ResponseWriter, r *http.Request) {
 				ac.Error = "ent_usage: " + err.Error()
 			} else {
 				ac.Remain, ac.Limit, ac.Used, ac.Packs = remain, limit, used, packs
+				// 回填账号池，账号列表与按剩余额度加权选号才能拿到最新积分。
+				h.cfg.Pool.SetCredits(s.UID, remain)
 			}
 			checkedIn, credits, enable, cerr := h.cfg.Upstream.CheckinStatus(a)
 			if cerr != nil {
